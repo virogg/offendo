@@ -23,6 +23,15 @@ class WindowAssignmentService:
             root_node: Any,
             size_data: Any
     ) -> Generator[List[ASTNode], None, None]:
+        # Check if using class or method splitting mode
+        if self._config.splitting_mode == 'class':
+            yield from self._split_by_classes(root_node, size_data)
+            return
+        elif self._config.splitting_mode == 'method':
+            yield from self._split_by_methods(root_node, size_data)
+            return
+
+        # Default size-based splitting
         tree_range = ByteRange(root_node.start_byte, root_node.end_byte)
         tree_size = self._calculate_node_size(root_node, size_data, tree_range)
 
@@ -258,3 +267,54 @@ class WindowAssignmentService:
             node_size = self._calculate_node_size(grouped_node, size_data, node_range)
             ast_nodes.append(ASTNode(grouped_node, node_size, ancestors))
         return ast_nodes
+
+    def _split_by_classes(
+            self,
+            root_node: Any,
+            size_data: Any
+    ) -> Generator[List[ASTNode], None, None]:
+        """Split code by extracting each class into its own chunk."""
+        classes = []
+        self._collect_nodes_by_type(root_node, size_data, classes, self._semantic_service.is_class)
+
+        # Yield each class as a separate chunk
+        for class_node in classes:
+            yield [class_node]
+
+    def _split_by_methods(
+            self,
+            root_node: Any,
+            size_data: Any
+    ) -> Generator[List[ASTNode], None, None]:
+        """Split code by extracting each method/function into its own chunk."""
+        methods = []
+        self._collect_nodes_by_type(root_node, size_data, methods, self._semantic_service.is_method)
+
+        # Yield each method as a separate chunk
+        for method_node in methods:
+            yield [method_node]
+
+    def _collect_nodes_by_type(
+            self,
+            node: Any,
+            size_data: Any,
+            result: List[ASTNode],
+            type_check_func,
+            ancestors: pyrsistent.pvector = None
+    ):
+        """Recursively collect nodes that match the given type check function."""
+        if ancestors is None:
+            ancestors = pyrsistent.v()
+
+        # Check if this node matches the type we're looking for
+        if type_check_func(node):
+            node_range = ByteRange(node.start_byte, node.end_byte)
+            node_size = self._calculate_node_size(node, size_data, node_range)
+            result.append(ASTNode(node, node_size, ancestors))
+            # Don't recurse into matched nodes to avoid nested matches
+            return
+
+        # Recursively check children
+        new_ancestors = ancestors.append(node)
+        for child in node.children:
+            self._collect_nodes_by_type(child, size_data, result, type_check_func, new_ancestors)

@@ -13,6 +13,7 @@ class ChunkConfig:
     chunk_overlap: int = 0
     chunk_expansion: bool = False
     repo_level_metadata: Dict[str, Any] = None
+    splitting_mode: str = 'size'
 
     def __post_init__(self):
         # Validation
@@ -27,6 +28,9 @@ class ChunkConfig:
 
         if self.chunk_overlap < 0:
             raise ValueError("chunk_overlap must be non-negative")
+
+        if self.splitting_mode not in ['size', 'class', 'method']:
+            raise ValueError(f"Invalid splitting_mode: {self.splitting_mode}. Must be 'size', 'class', or 'method'")
 
         # Set default for mutable field
         object.__setattr__(

@@ -86,6 +86,14 @@ class SemanticGroupingService:
         # Check if type is atomic
         return node.type in self._atomic_types
 
+    def is_class(self, node: Any) -> bool:
+        class_types = self._get_class_types()
+        return node.type in class_types
+
+    def is_method(self, node: Any) -> bool:
+        method_types = self._get_method_types()
+        return node.type in method_types
+
     def _get_atomic_types(self) -> Set[str]:
         atomic_types = {
             "python": {
@@ -137,3 +145,49 @@ class SemanticGroupingService:
             }
         }
         return grouping_rules.get(self._language, {})
+
+    def _get_class_types(self) -> Set[str]:
+        class_types = {
+            "python": {
+                'class_definition',
+            },
+            "java": {
+                'class_declaration',
+                'interface_declaration',
+                'enum_declaration',
+            },
+            "csharp": {
+                'class_declaration',
+                'interface_declaration',
+                'enum_declaration',
+                'struct_declaration',
+            },
+            "typescript": {
+                'class_declaration',
+                'interface_declaration',
+                'enum_declaration',
+            }
+        }
+        return class_types.get(self._language, set())
+
+    def _get_method_types(self) -> Set[str]:
+        method_types = {
+            "python": {
+                'function_definition',
+            },
+            "java": {
+                'method_declaration',
+                'constructor_declaration',
+            },
+            "csharp": {
+                'method_declaration',
+                'constructor_declaration',
+            },
+            "typescript": {
+                'function_declaration',
+                'method_definition',
+                'arrow_function',
+                'function',
+            }
+        }
+        return method_types.get(self._language, set())

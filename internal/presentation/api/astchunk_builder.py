@@ -16,7 +16,8 @@ class ASTChunkBuilder:
             preserve_semantics=configs.get('preserve_semantics', True),
             chunk_overlap=0,  # Set in chunkify
             chunk_expansion=False,  # Set in chunkify
-            repo_level_metadata={}  # Set in chunkify
+            repo_level_metadata={},  # Set in chunkify
+            splitting_mode=configs.get('splitting_mode', 'size')
         )
 
         # Create infrastructure components
@@ -34,7 +35,8 @@ class ASTChunkBuilder:
             preserve_semantics=self._config.preserve_semantics,
             chunk_overlap=runtime_configs.get('chunk_overlap', 0),
             chunk_expansion=runtime_configs.get('chunk_expansion', False),
-            repo_level_metadata=runtime_configs.get('repo_level_metadata', {})
+            repo_level_metadata=runtime_configs.get('repo_level_metadata', {}),
+            splitting_mode=self._config.splitting_mode
         )
 
         # Create and execute use case
@@ -69,3 +71,7 @@ class ASTChunkBuilder:
     @property
     def preserve_semantics(self) -> bool:
         return self._config.preserve_semantics
+
+    @property
+    def splitting_mode(self) -> str:
+        return self._config.splitting_mode
