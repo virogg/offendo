@@ -116,7 +116,7 @@ class WindowAssignmentService:
             max_size_tolerant: int,
             ancestors: pyrsistent.pvector,
             size_data: Any
-    ) -> tuple:
+    ) -> Generator[list[ASTNode], None, tuple[list[ASTNode], int] | tuple[None, int]]:
         if is_atomic:
             # Atomic nodes go whole
             if is_semantic_group:
