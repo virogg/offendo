@@ -322,6 +322,11 @@ class WindowAssignmentService:
             return
 
         # Recursively check children
+        # Apply semantic grouping to children if enabled
+        children = node.children
+        if self._config.preserve_semantics:
+            children = self._semantic_service.group_nodes(list(children))
+
         new_ancestors = ancestors.append(node)
-        for child in node.children:
+        for child in children:
             self._collect_nodes_by_type(child, size_data, result, type_check_func, new_ancestors)
