@@ -105,6 +105,10 @@ class WindowAssignmentService:
                     current_window = result['new_window']
                     current_window_size = result['new_size']
 
+                # Yield any additional windows from recursive splitting
+                for window in result.get('windows_to_yield', []):
+                    yield window
+
         if current_window:
             yield current_window
 
@@ -158,14 +162,16 @@ class WindowAssignmentService:
                     'yield_current': False,
                     'new_window': current_window + group_nodes,
                     'new_size': new_size,
-                    'window_to_yield': None
+                    'window_to_yield': None,
+                    'windows_to_yield': []
                 }
             else:
                 return {
                     'yield_current': False,
                     'new_window': current_window + [ASTNode(node, node_size, ancestors)],
                     'new_size': new_size,
-                    'window_to_yield': None
+                    'window_to_yield': None,
+                    'windows_to_yield': []
                 }
 
         # Case 2: Exceeds strict but within tolerance AND atomic
@@ -176,14 +182,16 @@ class WindowAssignmentService:
                     'yield_current': False,
                     'new_window': current_window + group_nodes,
                     'new_size': new_size,
-                    'window_to_yield': None
+                    'window_to_yield': None,
+                    'windows_to_yield': []
                 }
             else:
                 return {
                     'yield_current': False,
                     'new_window': current_window + [ASTNode(node, node_size, ancestors)],
                     'new_size': new_size,
-                    'window_to_yield': None
+                    'window_to_yield': None,
+                    'windows_to_yield': []
                 }
 
         # Case 3: Start new window
@@ -198,7 +206,8 @@ class WindowAssignmentService:
                     'yield_current': True,
                     'window_to_yield': current_window,
                     'new_window': new_nodes,
-                    'new_size': node_size
+                    'new_size': node_size,
+                    'windows_to_yield': []
                 }
 
             elif node_size > max_size_tolerant:
@@ -207,25 +216,26 @@ class WindowAssignmentService:
                     self.assign_nodes_to_windows(node.children, size_data, childs_ancestors)
                 )
 
-                result = {
+                # Collect merged windows to yield
+                windows_to_yield = []
+                if child_windows:
+                    windows_to_yield = list(self._merge_adjacent_windows(child_windows))
+
+                return {
                     'yield_current': True,
                     'window_to_yield': current_window,
                     'new_window': [],
-                    'new_size': 0
+                    'new_size': 0,
+                    'windows_to_yield': windows_to_yield
                 }
-
-                if child_windows:
-                    for window in self._merge_adjacent_windows(child_windows):
-                        pass
-
-                return result
 
             else:
                 return {
                     'yield_current': True,
                     'window_to_yield': current_window,
                     'new_window': [ASTNode(node, node_size, ancestors)],
-                    'new_size': node_size
+                    'new_size': node_size,
+                    'windows_to_yield': []
                 }
 
     def _merge_adjacent_windows(
