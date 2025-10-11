@@ -21,6 +21,8 @@ class WordCalculator(ISizeCalculator):
 
         # Cumulative sum
         word_cumsum = np.cumsum(is_word_start)
+        # Prepend 0 so that cumsum[i] represents word count up to (but not including) position i
+        word_cumsum = np.concatenate([[0], word_cumsum])
         return word_cumsum
 
     def calculate(self, preprocessed_data: np.ndarray, byte_range: ByteRange) -> int:
