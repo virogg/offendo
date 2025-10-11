@@ -1,4 +1,4 @@
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 from offendo.internal.domain.entities.ast_node import ASTNode
 from offendo.internal.domain.entities.byte_range import ByteRange
 
@@ -15,7 +15,7 @@ class ASTChunk:
         self._nodes = nodes
         self._language = language
         self._size_metric = size_metric
-        self._text: str | None = None
+        self._text: Optional[str] = None
         self._metadata: Dict[str, Any] = {}
         self._ancestors: List[str] = []
 

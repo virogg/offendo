@@ -1,4 +1,4 @@
-from typing import List, Generator, Any
+from typing import List, Generator, Any, Tuple
 import pyrsistent
 from offendo.internal.domain.entities.ast_node import ASTNode
 from offendo.internal.domain.entities.byte_range import ByteRange
@@ -86,7 +86,7 @@ class WindowAssignmentService:
                 for window in windows_to_yield:
                     yield window
 
-                if current_window is None:
+                if not current_window:
                     continue
 
             else:
@@ -121,7 +121,7 @@ class WindowAssignmentService:
             max_size_tolerant: int,
             ancestors: pyrsistent.pvector,
             size_data: Any
-    ) -> tuple[list[ASTNode] | None, int, list[list[ASTNode]]]:
+    ) -> Tuple[List[ASTNode], int, List[List[ASTNode]]]:
         if is_atomic:
             if is_semantic_group:
                 group_nodes = self._unwrap_semantic_group(node, ancestors, size_data)
