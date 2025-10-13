@@ -13,7 +13,6 @@ class ChunkBuilderService:
     def build_chunk(
             self,
             nodes: List[ASTNode],
-            metadata_template: str,
             repo_metadata: Dict[str, Any],
             apply_expansion: bool
     ) -> ASTChunk:
@@ -27,13 +26,11 @@ class ChunkBuilderService:
         chunk.ancestors = self._build_ancestors(nodes[0].ancestors)
 
         # Build metadata
-        chunk.metadata = self._build_metadata(
-            chunk, metadata_template, repo_metadata
-        )
+        chunk.metadata = self._build_metadata(chunk, repo_metadata)
 
         # Apply expansion if requested
         if apply_expansion:
-            chunk.text = self._apply_expansion(chunk, repo_metadata, metadata_template)
+            chunk.text = self._apply_expansion(chunk, repo_metadata)
 
         return chunk
 
@@ -108,73 +105,35 @@ class ChunkBuilderService:
     def _build_metadata(
             self,
             chunk: ASTChunk,
-            template: str,
+
             repo_metadata: Dict[str, Any]
     ) -> Dict[str, Any]:
-        if template == "none":
-            return {}
+        size_label = {
+            'non-ws': 'non_whitespace_chars',
+            'lines': 'lines',
+            'words': 'words'
+        }.get(self._size_metric, 'chars')
 
-        elif template == "default":
-            size_label = {
-                'non-ws': 'non_whitespace_chars',
-                'lines': 'lines',
-                'words': 'words'
-            }.get(self._size_metric, 'chars')
+        chunk_size = self._size_calculator.calculate_direct(chunk.text)
 
-            chunk_size = self._size_calculator.calculate_direct(chunk.text)
-
-            return {
-                "filepath": repo_metadata.get("filepath", ""),
-                "chunk_size": chunk_size,
-                "size_metric": self._size_metric,
-                "size_metric_label": size_label,
-                "line_count": chunk.line_count,
-                "start_line_no": chunk.start_line,
-                "end_line_no": chunk.end_line,
-                "node_count": chunk.node_count,
-            }
-
-        elif template == "coderagbench-repoeval":
-            chunk_size = self._size_calculator.calculate_direct(chunk.text)
-
-            return {
-                "fpath_tuple": repo_metadata.get("fpath_tuple", []),
-                "repo": repo_metadata.get("repo", ""),
-                "chunk_size": chunk_size,
-                "line_count": chunk.line_count,
-                "start_line_no": chunk.start_line,
-                "end_line_no": chunk.end_line,
-                "node_count": chunk.node_count,
-            }
-
-        elif template == "coderagbench-swebench-lite":
-            instance_id = repo_metadata.get("instance_id", "")
-            filename = repo_metadata.get("filename", "")
-
-            return {
-                "_id": f"{instance_id}_{chunk.start_line}-{chunk.end_line}",
-                "title": filename,
-            }
-
-        else:
-            raise ValueError(f"Unsupported metadata template: {template}")
+        return {
+            "filepath": repo_metadata.get("filepath", ""),
+            "chunk_size": chunk_size,
+            "size_metric": self._size_metric,
+            "size_metric_label": size_label,
+            "line_count": chunk.line_count,
+            "start_line_no": chunk.start_line,
+            "end_line_no": chunk.end_line,
+            "node_count": chunk.node_count,
+        }
 
     def _apply_expansion(
             self,
             chunk: ASTChunk,
-            repo_metadata: Dict[str, Any],
-            template: str
+            repo_metadata: Dict[str, Any]
     ) -> str:
-        # Get filepath based on template
-        if template == "default":
-            filepath = chunk.metadata.get("filepath", "")
-        elif template == "coderagbench-repoeval":
-            fpath_tuple = chunk.metadata.get("fpath_tuple", [])
-            filepath = "/".join(fpath_tuple)
-        elif template == "coderagbench-swebench-lite":
-            filepath = chunk.metadata.get("title", "")
-        else:
-            filepath = ""
+        # Get filepath from metadata
+        filepath = chunk.metadata.get("filepath", "")
 
         # Build ancestor string
         ancestor_str = "\n".join([

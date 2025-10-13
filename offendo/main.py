@@ -78,38 +78,31 @@ def create_parser() -> argparse.ArgumentParser:
     )
 
     # Metadata and output formatting
-    metadata_group = parser.add_argument_group('Metadata and Formatting')
-    metadata_group.add_argument(
-        '--metadata-template',
-        type=str,
-        default='default',
-        choices=['none', 'default', 'coderagbench-repoeval', 'coderagbench-swebench-lite'],
-        help='Metadata template for output (default: default)'
-    )
-    metadata_group.add_argument(
+    formatting_group = parser.add_argument_group('Output Formatting')
+    formatting_group.add_argument(
         '--chunk-overlap',
         type=int,
         default=0,
         help='Number of nodes to overlap between chunks (default: 0)'
     )
-    metadata_group.add_argument(
+    formatting_group.add_argument(
         '--chunk-expansion',
         action='store_true',
         help='Add header with file path and ancestor nodes'
     )
 
     # Repository-level metadata
-    metadata_group.add_argument(
+    formatting_group.add_argument(
         '--filepath',
         type=str,
         help='File path for metadata'
     )
-    metadata_group.add_argument(
+    formatting_group.add_argument(
         '--instance-id',
         type=str,
         help='Instance ID for metadata'
     )
-    metadata_group.add_argument(
+    formatting_group.add_argument(
         '--repo',
         type=str,
         help='Repository name for metadata'
@@ -157,12 +150,6 @@ def build_repo_metadata(args: argparse.Namespace) -> Dict[str, Any]:
     elif args.input and args.input != '-':
         # Use input filename if filepath not specified
         metadata['filepath'] = args.input
-
-    if args.instance_id:
-        metadata['instance_id'] = args.instance_id
-
-    if args.repo:
-        metadata['repo'] = args.repo
 
     return metadata
 
@@ -278,7 +265,6 @@ def main():
         builder = ASTChunkBuilder(
             max_chunk_size=args.max_chunk_size,
             language=args.language,
-            metadata_template=args.metadata_template,
             size_metric=args.size_metric,
             tolerance=args.tolerance,
             preserve_semantics=not args.no_preserve_semantics,

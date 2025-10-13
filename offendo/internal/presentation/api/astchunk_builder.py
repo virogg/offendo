@@ -10,7 +10,6 @@ class ASTChunkBuilder:
         self._config = ChunkConfig(
             max_chunk_size=configs['max_chunk_size'],
             language=configs['language'],
-            metadata_template=configs['metadata_template'],
             size_metric=configs.get('size_metric', 'non-ws'),
             tolerance=configs.get('tolerance', 0.0),
             preserve_semantics=configs.get('preserve_semantics', True),
@@ -29,7 +28,6 @@ class ASTChunkBuilder:
         runtime_config = ChunkConfig(
             max_chunk_size=self._config.max_chunk_size,
             language=self._config.language,
-            metadata_template=self._config.metadata_template,
             size_metric=self._config.size_metric,
             tolerance=self._config.tolerance,
             preserve_semantics=self._config.preserve_semantics,
@@ -55,10 +53,6 @@ class ASTChunkBuilder:
     @property
     def language(self) -> str:
         return self._config.language
-
-    @property
-    def metadata_template(self) -> str:
-        return self._config.metadata_template
 
     @property
     def size_metric(self) -> str:

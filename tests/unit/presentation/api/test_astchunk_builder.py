@@ -5,19 +5,16 @@ class TestASTChunkBuilderIntegration:
     def test_create_builder_minimal_config(self):
         builder = ASTChunkBuilder(
             max_chunk_size=100,
-            language="python",
-            metadata_template="none"
+            language="python"
         )
 
         assert builder.max_chunk_size == 100
         assert builder.language == "python"
-        assert builder.metadata_template == "none"
 
     def test_create_builder_full_config(self):
         builder = ASTChunkBuilder(
             max_chunk_size=200,
             language="python",
-            metadata_template="default",
             size_metric="lines",
             tolerance=0.2,
             preserve_semantics=True,
@@ -32,8 +29,7 @@ class TestASTChunkBuilderIntegration:
     def test_chunkify_simple_python_code(self):
         builder = ASTChunkBuilder(
             max_chunk_size=50,
-            language="python",
-            metadata_template="none"
+            language="python"
         )
 
         code = """def hello():
@@ -46,13 +42,12 @@ def world():
         chunks = builder.chunkify(code)
 
         assert len(chunks) > 0
-        assert all("content" in chunk or "text" in chunk for chunk in chunks)
+        assert all("content" in chunk for chunk in chunks)
 
     def test_chunkify_with_default_metadata(self):
         builder = ASTChunkBuilder(
             max_chunk_size=100,
-            language="python",
-            metadata_template="default"
+            language="python"
         )
 
         code = "def foo():\n    pass"
@@ -70,7 +65,6 @@ def world():
         builder = ASTChunkBuilder(
             max_chunk_size=20,
             language="python",
-            metadata_template="none",
             splitting_mode="size"
         )
 
@@ -92,7 +86,6 @@ def func3():
         builder = ASTChunkBuilder(
             max_chunk_size=1000,
             language="python",
-            metadata_template="none",
             splitting_mode="class"
         )
 
@@ -113,7 +106,6 @@ class Bar:
         builder = ASTChunkBuilder(
             max_chunk_size=1000,
             language="python",
-            metadata_template="none",
             splitting_mode="method"
         )
 
@@ -134,8 +126,7 @@ def baz():
     def test_chunkify_with_chunk_overlap(self):
         builder = ASTChunkBuilder(
             max_chunk_size=20,
-            language="python",
-            metadata_template="none"
+            language="python"
         )
 
         code = """def a():
@@ -160,8 +151,7 @@ def c():
     def test_chunkify_with_chunk_expansion(self):
         builder = ASTChunkBuilder(
             max_chunk_size=100,
-            language="python",
-            metadata_template="default"
+            language="python"
         )
 
         code = "def foo():\n    pass"
@@ -193,7 +183,6 @@ def c():
         builder_nonws = ASTChunkBuilder(
             max_chunk_size=100,
             language="python",
-            metadata_template="default",
             size_metric="non-ws"
         )
         chunks_nonws = builder_nonws.chunkify(code)
@@ -203,7 +192,6 @@ def c():
         builder_lines = ASTChunkBuilder(
             max_chunk_size=100,
             language="python",
-            metadata_template="default",
             size_metric="lines"
         )
         chunks_lines = builder_lines.chunkify(code)
@@ -213,7 +201,6 @@ def c():
         builder_words = ASTChunkBuilder(
             max_chunk_size=100,
             language="python",
-            metadata_template="default",
             size_metric="words"
         )
         chunks_words = builder_words.chunkify(code)
@@ -222,8 +209,7 @@ def c():
     def test_chunkify_java_code(self):
         builder = ASTChunkBuilder(
             max_chunk_size=100,
-            language="java",
-            metadata_template="none"
+            language="java"
         )
 
         code = """public class Test {
@@ -241,7 +227,6 @@ def c():
         builder = ASTChunkBuilder(
             max_chunk_size=20,
             language="python",
-            metadata_template="none",
             tolerance=0.5  # 50% tolerance
         )
 
@@ -259,7 +244,6 @@ def c():
         builder = ASTChunkBuilder(
             max_chunk_size=10,
             language="python",
-            metadata_template="none",
             preserve_semantics=True
         )
 
@@ -279,8 +263,7 @@ finally:
     def test_chunkify_empty_code(self):
         builder = ASTChunkBuilder(
             max_chunk_size=100,
-            language="python",
-            metadata_template="none"
+            language="python"
         )
 
         # Empty code should return single empty chunk
@@ -292,7 +275,6 @@ finally:
         builder = ASTChunkBuilder(
             max_chunk_size=100,
             language="python",
-            metadata_template="default",
             size_metric="lines",
             tolerance=0.1,
             preserve_semantics=True,
@@ -301,7 +283,6 @@ finally:
 
         assert builder.max_chunk_size == 100
         assert builder.language == "python"
-        assert builder.metadata_template == "default"
         assert builder.size_metric == "lines"
         assert builder.tolerance == 0.1
         assert builder.preserve_semantics is True

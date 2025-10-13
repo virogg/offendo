@@ -59,7 +59,6 @@ class ChunkCodeUseCase:
         for window in windows:
             chunk = self._chunk_service.build_chunk(
                 window,
-                self._config.metadata_template,
                 self._config.repo_level_metadata,
                 self._config.chunk_expansion
             )
@@ -72,16 +71,9 @@ class ChunkCodeUseCase:
         output = []
 
         for chunk in chunks:
-            if self._config.metadata_template == "coderagbench-swebench-lite":
-                output.append({
-                    "_id": chunk.metadata["_id"],
-                    "title": chunk.metadata["title"],
-                    "text": chunk.text
-                })
-            else:
-                output.append({
-                    "content": chunk.text,
-                    "metadata": chunk.metadata
-                })
+            output.append({
+                "content": chunk.text,
+                "metadata": chunk.metadata
+            })
 
         return output

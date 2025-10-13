@@ -6,7 +6,6 @@ from typing import Dict, Any
 class ChunkConfig:
     max_chunk_size: int
     language: str
-    metadata_template: str
     size_metric: str = 'non-ws'
     tolerance: float = 0.0
     preserve_semantics: bool = True

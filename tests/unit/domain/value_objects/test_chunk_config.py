@@ -7,7 +7,6 @@ class TestChunkConfig:
         config = ChunkConfig(
             max_chunk_size=100,
             language="python",
-            metadata_template="default",
             size_metric="non-ws",
             tolerance=0.1,
             preserve_semantics=True,
@@ -18,7 +17,6 @@ class TestChunkConfig:
 
         assert config.max_chunk_size == 100
         assert config.language == "python"
-        assert config.metadata_template == "default"
         assert config.size_metric == "non-ws"
         assert config.tolerance == 0.1
         assert config.preserve_semantics is True
@@ -29,8 +27,7 @@ class TestChunkConfig:
     def test_create_with_defaults(self):
         config = ChunkConfig(
             max_chunk_size=100,
-            language="python",
-            metadata_template="default"
+            language="python"
         )
 
         assert config.size_metric == "non-ws"
@@ -45,15 +42,13 @@ class TestChunkConfig:
         with pytest.raises(ValueError, match="max_chunk_size must be positive"):
             ChunkConfig(
                 max_chunk_size=0,
-                language="python",
-                metadata_template="default"
+                language="python"
             )
 
         with pytest.raises(ValueError, match="max_chunk_size must be positive"):
             ChunkConfig(
                 max_chunk_size=-10,
-                language="python",
-                metadata_template="default"
+                language="python"
             )
 
     def test_invalid_size_metric(self):
@@ -61,7 +56,6 @@ class TestChunkConfig:
             ChunkConfig(
                 max_chunk_size=100,
                 language="python",
-                metadata_template="default",
                 size_metric="invalid"
             )
 
@@ -70,7 +64,6 @@ class TestChunkConfig:
             ChunkConfig(
                 max_chunk_size=100,
                 language="python",
-                metadata_template="default",
                 tolerance=-0.1
             )
 
@@ -78,7 +71,6 @@ class TestChunkConfig:
             ChunkConfig(
                 max_chunk_size=100,
                 language="python",
-                metadata_template="default",
                 tolerance=1.5
             )
 
@@ -87,7 +79,6 @@ class TestChunkConfig:
             ChunkConfig(
                 max_chunk_size=100,
                 language="python",
-                metadata_template="default",
                 chunk_overlap=-1
             )
 
@@ -96,7 +87,6 @@ class TestChunkConfig:
             ChunkConfig(
                 max_chunk_size=100,
                 language="python",
-                metadata_template="default",
                 splitting_mode="invalid"
             )
 
@@ -104,7 +94,6 @@ class TestChunkConfig:
         config = ChunkConfig(
             max_chunk_size=100,
             language="python",
-            metadata_template="default",
             tolerance=0.2
         )
 
@@ -113,8 +102,7 @@ class TestChunkConfig:
     def test_config_is_frozen(self):
         config = ChunkConfig(
             max_chunk_size=100,
-            language="python",
-            metadata_template="default"
+            language="python"
         )
 
         with pytest.raises(AttributeError, match="cannot assign to field"):
@@ -126,7 +114,6 @@ class TestChunkConfig:
             config = ChunkConfig(
                 max_chunk_size=100,
                 language="python",
-                metadata_template="default",
                 splitting_mode=mode
             )
             assert config.splitting_mode == mode
@@ -136,7 +123,6 @@ class TestChunkConfig:
             config = ChunkConfig(
                 max_chunk_size=100,
                 language="python",
-                metadata_template="default",
                 size_metric=metric
             )
             assert config.size_metric == metric
