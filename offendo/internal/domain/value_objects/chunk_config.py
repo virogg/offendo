@@ -8,7 +8,6 @@ class ChunkConfig:
     language: str
     size_metric: str = 'non-ws'
     tolerance: float = 0.0
-    preserve_semantics: bool = True
     chunk_overlap: int = 0
     chunk_expansion: bool = False
     repo_level_metadata: Dict[str, Any] = None

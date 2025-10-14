@@ -42,9 +42,8 @@ class WindowAssignmentService:
             # Recursively assign children
             children = root_node.children
 
-            # Apply semantic grouping if enabled
-            if self._config.preserve_semantics:
-                children = self._semantic_service.group_nodes(children)
+            # Apply semantic grouping
+            children = self._semantic_service.group_nodes(children)
 
             ancestors = pyrsistent.v(root_node)
             yield from self.assign_nodes_to_windows(children, size_data, ancestors)
@@ -322,10 +321,8 @@ class WindowAssignmentService:
             return
 
         # Recursively check children
-        # Apply semantic grouping to children if enabled
-        children = node.children
-        if self._config.preserve_semantics:
-            children = self._semantic_service.group_nodes(list(children))
+        # Apply semantic grouping to children
+        children = self._semantic_service.group_nodes(list(node.children))
 
         new_ancestors = ancestors.append(node)
         for child in children:

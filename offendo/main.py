@@ -71,12 +71,6 @@ def create_parser() -> argparse.ArgumentParser:
         default=0.0,
         help='Fractional tolerance for exceeding max-chunk-size (0.0-1.0, default: 0.0)'
     )
-    strategy_group.add_argument(
-        '--no-preserve-semantics',
-        action='store_true',
-        help='Disable semantic preservation (try/catch, if/else blocks, etc.)'
-    )
-
     # Metadata and output formatting
     formatting_group = parser.add_argument_group('Output Formatting')
     formatting_group.add_argument(
@@ -267,7 +261,6 @@ def main():
             language=args.language,
             size_metric=args.size_metric,
             tolerance=args.tolerance,
-            preserve_semantics=not args.no_preserve_semantics,
             splitting_mode=args.splitting_mode
         )
 

@@ -9,7 +9,6 @@ class TestChunkConfig:
             language="python",
             size_metric="non-ws",
             tolerance=0.1,
-            preserve_semantics=True,
             chunk_overlap=0,
             chunk_expansion=False,
             splitting_mode="size"
@@ -19,7 +18,6 @@ class TestChunkConfig:
         assert config.language == "python"
         assert config.size_metric == "non-ws"
         assert config.tolerance == 0.1
-        assert config.preserve_semantics is True
         assert config.chunk_overlap == 0
         assert config.chunk_expansion is False
         assert config.splitting_mode == "size"
@@ -32,7 +30,6 @@ class TestChunkConfig:
 
         assert config.size_metric == "non-ws"
         assert config.tolerance == 0.0
-        assert config.preserve_semantics is True
         assert config.chunk_overlap == 0
         assert config.chunk_expansion is False
         assert config.splitting_mode == "size"

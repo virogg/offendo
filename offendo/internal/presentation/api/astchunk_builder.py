@@ -12,7 +12,6 @@ class ASTChunkBuilder:
             language=configs['language'],
             size_metric=configs.get('size_metric', 'non-ws'),
             tolerance=configs.get('tolerance', 0.0),
-            preserve_semantics=configs.get('preserve_semantics', True),
             chunk_overlap=0,  # Set in chunkify
             chunk_expansion=False,  # Set in chunkify
             repo_level_metadata={},  # Set in chunkify
@@ -30,7 +29,6 @@ class ASTChunkBuilder:
             language=self._config.language,
             size_metric=self._config.size_metric,
             tolerance=self._config.tolerance,
-            preserve_semantics=self._config.preserve_semantics,
             chunk_overlap=runtime_configs.get('chunk_overlap', 0),
             chunk_expansion=runtime_configs.get('chunk_expansion', False),
             repo_level_metadata=runtime_configs.get('repo_level_metadata', {}),
@@ -61,10 +59,6 @@ class ASTChunkBuilder:
     @property
     def tolerance(self) -> float:
         return self._config.tolerance
-
-    @property
-    def preserve_semantics(self) -> bool:
-        return self._config.preserve_semantics
 
     @property
     def splitting_mode(self) -> str:

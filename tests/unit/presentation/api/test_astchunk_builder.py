@@ -17,14 +17,12 @@ class TestASTChunkBuilderIntegration:
             language="python",
             size_metric="lines",
             tolerance=0.2,
-            preserve_semantics=True,
             splitting_mode="size"
         )
 
         assert builder.max_chunk_size == 200
         assert builder.size_metric == "lines"
         assert builder.tolerance == 0.2
-        assert builder.preserve_semantics is True
 
     def test_chunkify_simple_python_code(self):
         builder = ASTChunkBuilder(
@@ -243,8 +241,7 @@ def c():
     def test_chunkify_preserves_semantics(self):
         builder = ASTChunkBuilder(
             max_chunk_size=10,
-            language="python",
-            preserve_semantics=True
+            language="python"
         )
 
         code = """try:
@@ -277,7 +274,6 @@ finally:
             language="python",
             size_metric="lines",
             tolerance=0.1,
-            preserve_semantics=True,
             splitting_mode="class"
         )
 
@@ -285,5 +281,4 @@ finally:
         assert builder.language == "python"
         assert builder.size_metric == "lines"
         assert builder.tolerance == 0.1
-        assert builder.preserve_semantics is True
         assert builder.splitting_mode == "class"
