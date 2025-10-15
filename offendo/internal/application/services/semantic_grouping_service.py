@@ -32,12 +32,10 @@ class SemanticGroupWrapper:
         start = self.nodes[0].start_byte
         end = self.nodes[-1].end_byte
 
-        # Traverse to root to get full source
         root = self.nodes[0]
         while root.parent is not None:
             root = root.parent
 
-        # Extract text for the byte range spanning all nodes in the group
         return root.text[start:end]
 
     @property
@@ -58,20 +56,17 @@ class SemanticGroupingService:
 
         result = []
         i = 0
-        skip_until = -1  # Track nodes that were grouped as prefixes
+        skip_until = -1
 
         while i < len(nodes):
-            # Skip nodes that were already grouped
             if i < skip_until:
                 i += 1
                 continue
 
             node = nodes[i]
 
-            # Check for prefix grouping (decorators/attributes that come before this node)
             prefix_types = self._prefix_grouping_rules.get(node.type, [])
             if prefix_types and i > 0:
-                # Look backwards for prefix nodes (decorators/attributes)
                 group = []
                 j = i - 1
                 while j >= 0 and nodes[j].type in prefix_types:
@@ -79,18 +74,14 @@ class SemanticGroupingService:
                     j -= 1
 
                 if group:
-                    # Add the main node to the group
                     group.append(node)
-                    # Remove the prefix nodes from result (they were added earlier)
                     result = result[:j+1]
                     result.append(SemanticGroupWrapper(group))
                     i += 1
                     continue
 
-            # Check for suffix grouping (nodes that come after this node)
             related_types = self._grouping_rules.get(node.type, [])
             if related_types:
-                # Check for related nodes
                 group = [node]
                 j = i + 1
 
@@ -101,7 +92,6 @@ class SemanticGroupingService:
                     else:
                         break
 
-                # Create wrapper if we found related nodes
                 if len(group) > 1:
                     result.append(SemanticGroupWrapper(group))
                     i = j
@@ -121,7 +111,6 @@ class SemanticGroupingService:
         if node.type in self._atomic_types:
             return True
 
-        # For Python: Check if this is a decorated_definition wrapping an atomic type
         if self._language == "python" and node.type == "decorated_definition":
             # Look for atomic types among children
             for child in node.children:
@@ -139,18 +128,15 @@ class SemanticGroupingService:
             for wrapped_node in node.nodes:
                 if wrapped_node.type in class_types:
                     return True
-                # For Python: also check for decorated_definition
                 if self._language == "python" and wrapped_node.type == "decorated_definition":
                     for child in wrapped_node.children:
                         if child.type in class_types:
                             return True
             return False
 
-        # Check if this is a direct class type
         if node.type in class_types:
             return True
 
-        # For Python: Check if this is a decorated_definition wrapping a class
         if self._language == "python" and node.type == "decorated_definition":
             # Look for class_definition among children
             for child in node.children:
@@ -168,18 +154,15 @@ class SemanticGroupingService:
             for wrapped_node in node.nodes:
                 if wrapped_node.type in method_types:
                     return True
-                # For Python: also check for decorated_definition
                 if self._language == "python" and wrapped_node.type == "decorated_definition":
                     for child in wrapped_node.children:
                         if child.type in method_types:
                             return True
             return False
 
-        # Check if this is a direct method type
         if node.type in method_types:
             return True
 
-        # For Python: Check if this is a decorated_definition wrapping a method
         if self._language == "python" and node.type == "decorated_definition":
             # Look for function_definition among children
             for child in node.children:
@@ -252,7 +235,6 @@ class SemanticGroupingService:
                 # C# attributes appear before but are direct children, so no prefix rules needed
             },
             "typescript": {
-                # TypeScript decorators appear as sibling nodes before methods/properties
                 "method_definition": ["decorator"],
                 "public_field_definition": ["decorator"],
                 "field_definition": ["decorator"],

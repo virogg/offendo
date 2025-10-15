@@ -23,7 +23,6 @@ class WindowAssignmentService:
             root_node: Any,
             size_data: Any
     ) -> Generator[List[ASTNode], None, None]:
-        # Check if using class or method splitting mode
         if self._config.splitting_mode == 'class':
             yield from self._split_by_classes(root_node, size_data)
             return
@@ -31,7 +30,6 @@ class WindowAssignmentService:
             yield from self._split_by_methods(root_node, size_data)
             return
 
-        # Default size-based splitting
         tree_range = ByteRange(root_node.start_byte, root_node.end_byte)
         tree_size = self._calculate_node_size(root_node, size_data, tree_range)
 
@@ -63,17 +61,13 @@ class WindowAssignmentService:
         max_size_tolerant = self._config.max_size_with_tolerance
 
         for node in nodes:
-            # Check if semantic group
             is_semantic_group = hasattr(node, 'is_semantic_group') and node.is_semantic_group
 
-            # Calculate node size
             node_range = ByteRange(node.start_byte, node.end_byte)
             node_size = self._calculate_node_size(node, size_data, node_range)
 
-            # Check if atomic
             is_atomic = self._semantic_service.is_atomic(node)
 
-            # Calculate new size if we add this node
             new_size = current_window_size + node_size
 
             if len(current_window) == 0:
@@ -81,7 +75,6 @@ class WindowAssignmentService:
                     node, node_size, is_atomic, is_semantic_group,
                     max_size_tolerant, ancestors, size_data
                 )
-                # Yield any split windows
                 for window in windows_to_yield:
                     yield window
 
@@ -104,7 +97,6 @@ class WindowAssignmentService:
                     current_window = result['new_window']
                     current_window_size = result['new_size']
 
-                # Yield any additional windows from recursive splitting
                 for window in result.get('windows_to_yield', []):
                     yield window
 
@@ -215,7 +207,6 @@ class WindowAssignmentService:
                     self.assign_nodes_to_windows(node.children, size_data, childs_ancestors)
                 )
 
-                # Collect merged windows to yield
                 windows_to_yield = []
                 if child_windows:
                     windows_to_yield = list(self._merge_adjacent_windows(child_windows))
@@ -279,11 +270,9 @@ class WindowAssignmentService:
             root_node: Any,
             size_data: Any
     ) -> Generator[List[ASTNode], None, None]:
-        """Split code by extracting each class into its own chunk."""
         classes = []
         self._collect_nodes_by_type(root_node, size_data, classes, self._semantic_service.is_class)
 
-        # Yield each class as a separate chunk
         for class_node in classes:
             yield [class_node]
 
@@ -292,11 +281,9 @@ class WindowAssignmentService:
             root_node: Any,
             size_data: Any
     ) -> Generator[List[ASTNode], None, None]:
-        """Split code by extracting each method/function into its own chunk."""
         methods = []
         self._collect_nodes_by_type(root_node, size_data, methods, self._semantic_service.is_method)
 
-        # Yield each method as a separate chunk
         for method_node in methods:
             yield [method_node]
 
@@ -308,20 +295,16 @@ class WindowAssignmentService:
             type_check_func,
             ancestors: pyrsistent.pvector = None
     ):
-        """Recursively collect nodes that match the given type check function."""
         if ancestors is None:
             ancestors = pyrsistent.v()
 
-        # Check if this node matches the type we're looking for
         if type_check_func(node):
             node_range = ByteRange(node.start_byte, node.end_byte)
             node_size = self._calculate_node_size(node, size_data, node_range)
             result.append(ASTNode(node, node_size, ancestors))
-            # Don't recurse into matched nodes to avoid nested matches
             return
 
         # Recursively check children
-        # Apply semantic grouping to children
         children = self._semantic_service.group_nodes(list(node.children))
 
         new_ancestors = ancestors.append(node)

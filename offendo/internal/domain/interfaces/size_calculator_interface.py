@@ -4,8 +4,6 @@ from offendo.internal.domain.entities.byte_range import ByteRange
 
 
 class ISizeCalculator(ABC):
-    """Interface for calculating code size metrics."""
-
     @abstractmethod
     def preprocess(self, code_bytes: bytes) -> np.ndarray:
         pass

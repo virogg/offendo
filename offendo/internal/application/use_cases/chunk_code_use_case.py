@@ -18,7 +18,6 @@ class ChunkCodeUseCase:
         self._size_calculator = size_calculator
         self._config = config
 
-        # Create services
         self._semantic_service = SemanticGroupingService(config.language)
         self._window_service = WindowAssignmentService(
             size_calculator,
@@ -32,29 +31,29 @@ class ChunkCodeUseCase:
         )
 
     def execute(self, code: str) -> List[Dict[str, Any]]:
-        # Step 1: Parse code
+        # Parse code
         ast = self._parser.parse(code)
         root_node = ast.root_node
 
-        # Step 2: Preprocess for size calculations
+        # Preprocess for size calculations
         code_bytes = bytes(code, "utf8")
         size_data = self._size_calculator.preprocess(code_bytes)
 
-        # Step 3: Assign nodes to windows
+        # Assign nodes to windows
         windows = list(
             self._window_service.assign_tree_to_windows(
                 code, root_node, size_data
             )
         )
 
-        # Step 4: Add overlap if configured
+        # Add overlap if configured
         if self._config.chunk_overlap > 0:
             windows = self._chunk_service.add_overlap(
                 windows,
                 self._config.chunk_overlap
             )
 
-        # Step 5: Build chunks
+        # Build chunks
         chunks = []
         for window in windows:
             chunk = self._chunk_service.build_chunk(
@@ -64,7 +63,7 @@ class ChunkCodeUseCase:
             )
             chunks.append(chunk)
 
-        # Step 6: Convert to output format
+        # Convert to output
         return self._convert_to_output(chunks)
 
     def _convert_to_output(self, chunks: List) -> List[Dict[str, Any]]:

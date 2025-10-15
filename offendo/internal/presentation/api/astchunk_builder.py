@@ -6,7 +6,6 @@ from offendo.internal.application.use_cases.chunk_code_use_case import ChunkCode
 
 class ASTChunkBuilder:
     def __init__(self, **configs):
-        # Create configuration value object
         self._config = ChunkConfig(
             max_chunk_size=configs['max_chunk_size'],
             language=configs['language'],
@@ -18,12 +17,10 @@ class ASTChunkBuilder:
             splitting_mode=configs.get('splitting_mode', 'size')
         )
 
-        # Create infrastructure components
         self._parser = ParserFactory.create(self._config.language)
         self._size_calculator = SizeCalculatorFactory.create(self._config.size_metric)
 
     def chunkify(self, code: str, **runtime_configs) -> List[Dict[str, Any]]:
-        # Create runtime configuration
         runtime_config = ChunkConfig(
             max_chunk_size=self._config.max_chunk_size,
             language=self._config.language,
@@ -35,7 +32,6 @@ class ASTChunkBuilder:
             splitting_mode=self._config.splitting_mode
         )
 
-        # Create and execute use case
         use_case = ChunkCodeUseCase(
             self._parser,
             self._size_calculator,

@@ -8,7 +8,6 @@ class WordCalculator(ISizeCalculator):
         whitespace_bytes = tuple(ord(x) for x in string.whitespace)
         is_whitespace = np.array([x in whitespace_bytes for x in code_bytes])
 
-        # Find word boundaries
         is_word_start = np.zeros(len(code_bytes) + 1, dtype=bool)
 
         if len(code_bytes) > 0:
@@ -19,8 +18,8 @@ class WordCalculator(ISizeCalculator):
             for i in range(1, len(code_bytes)):
                 is_word_start[i] = is_whitespace[i - 1] and not is_whitespace[i]
 
-        # Cumulative sum
         word_cumsum = np.cumsum(is_word_start)
+
         # Prepend 0 so that cumsum[i] represents word count up to (but not including) position i
         word_cumsum = np.concatenate([[0], word_cumsum])
         return word_cumsum

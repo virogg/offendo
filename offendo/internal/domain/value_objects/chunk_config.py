@@ -30,7 +30,6 @@ class ChunkConfig:
         if self.splitting_mode not in ['size', 'class', 'method']:
             raise ValueError(f"Invalid splitting_mode: {self.splitting_mode}. Must be 'size', 'class', or 'method'")
 
-        # Set default for mutable field
         object.__setattr__(
             self,
             'repo_level_metadata',

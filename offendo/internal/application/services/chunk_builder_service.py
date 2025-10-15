@@ -72,13 +72,13 @@ class ChunkBuilderService:
         code = " " * current_col
 
         for node in nodes:
-            # Add newlines if needed
+            # Add newlines
             if node.start_line > current_line:
                 code += "\n" * (node.start_line - current_line)
                 current_line = node.start_line
                 current_col = 0
 
-            # Add indentation if needed
+            # Add indentation
             if node.start_column > current_col:
                 code += " " * (node.start_column - current_col)
                 current_col = node.start_column
@@ -96,7 +96,7 @@ class ChunkBuilderService:
 
         for node in ancestor_nodes:
             if node.type in ancestor_types:
-                # Extract first line (signature)
+                # Extract first line
                 first_line = node.text.decode("utf8").split("\n")[0]
                 ancestors.append(first_line)
 
