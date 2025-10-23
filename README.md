@@ -138,6 +138,6 @@ max: 10 for python, 7 for java*.
 # Acknowledgments
 
 - [CAST: Enhancing Code Retrieval-Augmented Generation
-  with Structural Chunking via Abstract Syntax Tree](https://arxiv.org/pdf/2506.15655) - Based on this article
+  with Structural Chunking via Abstract Syntax Tree](https://arxiv.org/pdf/2506.15655v1) - Based on this article
 - [tree-sitter](https://tree-sitter.github.io/) - Parser generator and incremental parsing library
 - [pytest](https://pytest.org/) - Testing framework
